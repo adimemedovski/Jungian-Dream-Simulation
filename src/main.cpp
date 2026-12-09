@@ -54,7 +54,7 @@ int main(void) {
         0.0f, 0.0f, 0.0f
     };
  
-    Shader shader = Shader("vertexShader.glsl", "fragmentShader.glsl");
+    Shader shader = Shader("src/vertexShader.glsl", "src/fragmentShader.glsl");
 
     Mesh mesh = Mesh(vertices, 6);
 

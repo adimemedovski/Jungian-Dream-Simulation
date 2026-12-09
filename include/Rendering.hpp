@@ -5,48 +5,48 @@
 #include <sstream>
 #include <string>
 
-const char* vertexShaderSource = R"(
-#version 330 core
-layout (location = 0) in vec3 aPos;
-
-void main() {
-    gl_Position = vec4(aPos.x, aPos.y, aPos.z, 1.0);
-
-}
-)";
-
-const char* fragmentShaderSource = R"(
-#version 330 core
-out vec4 FragColor;
-
-void main() {
-    FragColor = vec4(0.8f, 0.5f, 0.3f, 1.0f);
-}    
-)";
-
 /*
-    To-Do: Decide whether this struct deserves its own file.
+    This struct loads both the vertex and fragment shaders,
+    and creates a corresponding shader program.
 */
 struct Shader {
     unsigned int ID;
     unsigned int shaderProgram;
 
-    std::string  vertexShaderCode;
-    std::string  fragmentShaderCode;
-
+    const char*  vertexShaderCode;
+    const char*  fragmentShaderCode;
 
     Shader(const char* vertexShaderPath, const char* fragmentShaderPath) {
-        std::ifstream vertexShaderFile(vertexShaderPath);                 
-        std::ifstream fragmentShaderFile(fragmentShaderPath);
+        std::string vertexCode;
+        std::string fragmentCode;
+        std::ifstream vShaderFile;
+        std::ifstream fShaderFile;
 
-        std::ostringstream vShaderBuffer;
-        vShaderBuffer << vertexShaderFile.rdbuf();
+        vShaderFile.exceptions (std::ifstream::failbit | std::ifstream::badbit);
+        fShaderFile.exceptions (std::ifstream::failbit | std::ifstream::badbit);
 
-        std::ostringstream fShaderBuffer;
-        fShaderBuffer << fragmentShaderFile.rdbuf();
+        try {
+            vShaderFile.open(vertexShaderPath);
+            fShaderFile.open(fragmentShaderPath);
+            std::stringstream vShaderStream;
+            std::stringstream fShaderStream;
 
-        vertexShaderCode = vShaderBuffer.str();
-        fragmentShaderCode = fShaderBuffer.str();
+            vShaderStream << vShaderFile.rdbuf();
+            fShaderStream << fShaderFile.rdbuf();
+
+            vShaderFile.close();
+            fShaderFile.close();
+
+            vertexCode = vShaderStream.str();
+            fragmentCode = fShaderStream.str();
+        } catch(std::ifstream::failure e) {
+            std::cout << "ERROR::SHADER::FILE_NOT_SUCCESFULLY_READ" << std::endl;
+            std::cout << vertexShaderPath << std::endl;
+            std::cout << fragmentShaderPath << std::endl;
+        }
+
+        vertexShaderCode = vertexCode.c_str();
+        fragmentShaderCode = fragmentCode.c_str();
 
         compileShaders();
     }
@@ -54,12 +54,12 @@ struct Shader {
     void compileShaders() {
         unsigned int vertexShader;
         vertexShader = glCreateShader(GL_VERTEX_SHADER);
-        glShaderSource(vertexShader, 1, &vertexShaderSource, NULL);
+        glShaderSource(vertexShader, 1, &vertexShaderCode, NULL);
         glCompileShader(vertexShader);
 
         unsigned int fragmentShader;
         fragmentShader = glCreateShader(GL_FRAGMENT_SHADER);
-        glShaderSource(fragmentShader, 1, &fragmentShaderSource, NULL);
+        glShaderSource(fragmentShader, 1, &fragmentShaderCode, NULL);
         glCompileShader(fragmentShader);
     
         shaderProgram = glCreateProgram();
@@ -74,12 +74,8 @@ struct Shader {
 };
 
 /*
-    To-Do: Decide whether this is the right abstraction, and whether it belongs in this file.
-
-    I feel like this struct should be called "Mesh", and be structured around managing
-    different types of mesh's.
-
-    Note: A mesh is a set of verticies which defines something we wish to render.
+    This struct stores the vertices of the object we wish to render and draw
+    to the screen.
 */
 struct Mesh {
     unsigned int VBO;
@@ -88,7 +84,7 @@ struct Mesh {
     size_t nVertices;
     
     Mesh(float* vertices, size_t nVertices) {
-        this -> vertices = vertices;
+        this -> vertices  = vertices;
         this -> nVertices = nVertices;
         drawTrianglesState();
     }
