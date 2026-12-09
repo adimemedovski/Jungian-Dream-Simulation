@@ -41,8 +41,6 @@ struct Shader {
             fragmentCode = fShaderStream.str();
         } catch(std::ifstream::failure e) {
             std::cout << "ERROR::SHADER::FILE_NOT_SUCCESFULLY_READ" << std::endl;
-            std::cout << vertexShaderPath << std::endl;
-            std::cout << fragmentShaderPath << std::endl;
         }
 
         vertexShaderCode = vertexCode.c_str();
@@ -86,10 +84,10 @@ struct Mesh {
     Mesh(float* vertices, size_t nVertices) {
         this -> vertices  = vertices;
         this -> nVertices = nVertices;
-        drawTrianglesState();
+        drawTriangles();
     }
 
-    void drawTrianglesState() {
+    void drawTriangles() {
         glGenVertexArrays(1, &VAO);
         glGenBuffers(1, &VBO);
 
