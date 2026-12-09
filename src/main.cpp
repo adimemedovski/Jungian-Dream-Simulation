@@ -1,4 +1,4 @@
-#include "StateMachine.hpp"
+#include "Rendering.hpp"
 #include <iostream>
 
 
@@ -14,6 +14,10 @@ void drawTriangle(unsigned int shaderProgram, unsigned int VAO,
     glUseProgram(shaderProgram);
     glBindVertexArray(VAO);
     glDrawArrays(GL_TRIANGLES, 0, nVertices);
+}
+
+void drawRectangle(float x, float y, float width, float height) {
+    
 }
 
 int main(void) {
@@ -50,10 +54,9 @@ int main(void) {
         0.0f, 0.0f, 0.0f
     };
  
-    StateMachine stateMachine = StateMachine(vertexShaderSource,
-                                             fragmentShaderSource,
-                                             vertices,
-                                             6);
+    Shader shader = Shader("vertexShader.glsl", "fragmentShader.glsl");
+
+    Mesh mesh = Mesh(vertices, 6);
 
     while (!glfwWindowShouldClose(window)) {
         glClearColor(0.2f, 0.3f, 0.3f, 1.0f); 
@@ -61,9 +64,9 @@ int main(void) {
 
         processInput(window); 
 
-        drawTriangle(stateMachine.shaderProgram,
-                     stateMachine.VAO,
-                     stateMachine.nVertices);
+        drawTriangle(shader.shaderProgram,
+                     mesh.VAO,
+                     mesh.nVertices);
                
         glfwSwapBuffers(window);
         glfwPollEvents(); 

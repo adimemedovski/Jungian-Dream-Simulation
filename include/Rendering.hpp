@@ -1,6 +1,9 @@
-
 #include <glad/gl.h>
 #include <GLFW/glfw3.h>
+#include <iostream>
+#include <fstream>
+#include <sstream>
+#include <string>
 
 const char* vertexShaderSource = R"(
 #version 330 core
@@ -21,28 +24,34 @@ void main() {
 }    
 )";
 
-struct StateMachine {
-    unsigned int VBO;
-    unsigned int VAO;
-    float* vertices;
-    size_t nVertices;
-    
+/*
+    To-Do: Decide whether this struct deserves its own file.
+*/
+struct Shader {
+    unsigned int ID;
     unsigned int shaderProgram;
-    
-    StateMachine(const char* vertexShaderSource,
-                 const char* fragmentShaderSource, float* vertices,
-             size_t nVertices) {
 
-        this -> vertices = vertices;
-        this -> nVertices = nVertices;
+    std::string  vertexShaderCode;
+    std::string  fragmentShaderCode;
 
-        compileShaders(vertexShaderSource, fragmentShaderSource);
-        drawTrianglesState();
+
+    Shader(const char* vertexShaderPath, const char* fragmentShaderPath) {
+        std::ifstream vertexShaderFile(vertexShaderPath);                 
+        std::ifstream fragmentShaderFile(fragmentShaderPath);
+
+        std::ostringstream vShaderBuffer;
+        vShaderBuffer << vertexShaderFile.rdbuf();
+
+        std::ostringstream fShaderBuffer;
+        fShaderBuffer << fragmentShaderFile.rdbuf();
+
+        vertexShaderCode = vShaderBuffer.str();
+        fragmentShaderCode = fShaderBuffer.str();
+
+        compileShaders();
     }
 
-    void compileShaders(const char* vertexShaderSource,
-                        const char* fragmentShaderSource) {
-        
+    void compileShaders() {
         unsigned int vertexShader;
         vertexShader = glCreateShader(GL_VERTEX_SHADER);
         glShaderSource(vertexShader, 1, &vertexShaderSource, NULL);
@@ -61,6 +70,27 @@ struct StateMachine {
 
         glDeleteShader(vertexShader);
         glDeleteShader(fragmentShader);
+    }
+};
+
+/*
+    To-Do: Decide whether this is the right abstraction, and whether it belongs in this file.
+
+    I feel like this struct should be called "Mesh", and be structured around managing
+    different types of mesh's.
+
+    Note: A mesh is a set of verticies which defines something we wish to render.
+*/
+struct Mesh {
+    unsigned int VBO;
+    unsigned int VAO;
+    float* vertices;
+    size_t nVertices;
+    
+    Mesh(float* vertices, size_t nVertices) {
+        this -> vertices = vertices;
+        this -> nVertices = nVertices;
+        drawTrianglesState();
     }
 
     void drawTrianglesState() {
