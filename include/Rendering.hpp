@@ -39,25 +39,24 @@ struct Shader {
 
             vertexCode = vShaderStream.str();
             fragmentCode = fShaderStream.str();
+
         } catch(std::ifstream::failure e) {
-            std::cout << "ERROR::SHADER::FILE_NOT_SUCCESFULLY_READ" << std::endl;
+            std::cerr << "ERROR::SHADER::FILE_NOT_SUCCESFULLY_READ" << std::endl;
         }
 
         vertexShaderCode = vertexCode.c_str();
         fragmentShaderCode = fragmentCode.c_str();
-
-        compileShaders();
     }
 
     void compileShaders() {
         unsigned int vertexShader;
         vertexShader = glCreateShader(GL_VERTEX_SHADER);
-        glShaderSource(vertexShader, 1, &vertexShaderCode, NULL);
+        glShaderSource(vertexShader, 1, &vertexShaderCode, nullptr);
         glCompileShader(vertexShader);
 
         unsigned int fragmentShader;
         fragmentShader = glCreateShader(GL_FRAGMENT_SHADER);
-        glShaderSource(fragmentShader, 1, &fragmentShaderCode, NULL);
+        glShaderSource(fragmentShader, 1, &fragmentShaderCode, nullptr);
         glCompileShader(fragmentShader);
     
         shaderProgram = glCreateProgram();
@@ -76,18 +75,19 @@ struct Shader {
     to the screen.
 */
 struct Mesh {
-    unsigned int VBO;
     unsigned int VAO;
+    unsigned int VBO;
     float* vertices;
     size_t nVertices;
     
     Mesh(float* vertices, size_t nVertices) {
         this -> vertices  = vertices;
         this -> nVertices = nVertices;
-        drawTriangles();
+
+        initBeforeDraw();
     }
 
-    void drawTriangles() {
+    void initBeforeDraw() {
         glGenVertexArrays(1, &VAO);
         glGenBuffers(1, &VBO);
 
@@ -101,5 +101,11 @@ struct Mesh {
 
         glBindBuffer(GL_ARRAY_BUFFER, 0);
         glBindVertexArray(0);
+    }
+
+    void draw(unsigned int shaderProgram) {
+        glUseProgram(shaderProgram);
+        glBindVertexArray(VAO);
+        glDrawArrays(GL_TRIANGLES, 0, nVertices);
     }
 };

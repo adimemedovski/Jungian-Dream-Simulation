@@ -2,22 +2,30 @@
 #include <iostream>
 
 
-void processInput(GLFWwindow* window) {
-    if (glfwGetKey(window, GLFW_KEY_ESCAPE) == GLFW_PRESS) {
-        glfwSetWindowShouldClose(window, true); 
-    }
+
+Mesh getRectangleMesh(float* vertices) {
+    Mesh mesh = Mesh(vertices, 6);
+    return mesh;    
 }
 
-void drawTriangle(unsigned int shaderProgram, unsigned int VAO,
-                  size_t nVertices) {
-    
-    glUseProgram(shaderProgram);
-    glBindVertexArray(VAO);
-    glDrawArrays(GL_TRIANGLES, 0, nVertices);
-}
+/*
+    To-Do:
+    - Stop creating a new mesh instance for each iteration, as this will
+    consume memory from the GPU very rapidly.
+    - Instead define a unit square mesh object and scale/transform it for new rectangles.
+*/
+void drawRectangle(unsigned int shaderProgram, float x, float y, float width, float height) {
+    float vertices[] = {
+        x, y, 0,                 // top left vertex
+        x, y - width, 0,         // bottom left vertex
+        x + width, y, 0,         // top right vertex
 
-void drawRectangle(float x, float y, float width, float height) {
-    
+        x + width, y - width, 0, // bottom right vertex
+        x, y - width, 0,         // bottom left vertex
+        x + width, y, 0          // top right vertex
+    };
+
+    rectangleMesh.draw(shaderProgram);
 }
 
 int main(void) {
@@ -44,30 +52,18 @@ int main(void) {
         return -1;
     }
    
-    float vertices[] = {
-        -0.5f, 0.5f, 0.0f,
-        0.0f, 0.5f, 0.0f,
-        0.0f, 0.0f, 0.0f,
 
-        -0.5f, 0.0f, 0.0f,
-        -0.5f, 0.5f, 0.0f,
-        0.0f, 0.0f, 0.0f
-    };
+    Mesh rectangleMesh = getRectangleMesh(vertices);
  
     Shader shader = Shader("src/vertexShader.glsl", "src/fragmentShader.glsl");
-
-    Mesh mesh = Mesh(vertices, 6);
+    shader.compileShaders();
 
     while (!glfwWindowShouldClose(window)) {
         glClearColor(0.2f, 0.3f, 0.3f, 1.0f); 
         glClear(GL_COLOR_BUFFER_BIT);
+           
+        drawRectangle(shader.shaderProgram, 0.5f, 0.5f, 0.3f, 0.3f);
 
-        processInput(window); 
-
-        drawTriangle(shader.shaderProgram,
-                     mesh.VAO,
-                     mesh.nVertices);
-               
         glfwSwapBuffers(window);
         glfwPollEvents(); 
     }
