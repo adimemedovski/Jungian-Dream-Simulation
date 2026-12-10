@@ -96,6 +96,20 @@ struct Mesh {
         initBeforeDraw();
     }
 
+    ~Mesh() {
+        /*
+            When attempting cleanup, the program gets a sef fault
+            at the end of its life-time.
+
+            To-Do: Resolve this. Additionally, add cleanups for the shaders too,
+            and everything else that requires one.
+        */
+
+        //glDeleteVertexArrays(1, &VAO);
+        //glDeleteBuffers(1, &VBO);
+        //glDeleteBuffers(1, &EBO);
+    }
+
     /*
         To-Do:
         - Add a destructor which deletes the buffers and free's

@@ -1,5 +1,6 @@
 #include "Rendering.hpp"
 #include <iostream>
+#include <math.h>
 
 constexpr float unitSquare[] = {
     -1, 1, 0,
@@ -7,6 +8,7 @@ constexpr float unitSquare[] = {
     -1, -1, 0,
     1, -1, 0
 };
+
 
 /*
     To-Do:
@@ -49,17 +51,21 @@ int main(void) {
         0, 2, 3
     };
 
-    unsigned int EBO;
-    glGenBuffers(1, &EBO);
-
-    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, EBO);
-    glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(indices), indices,
-                 GL_STATIC_DRAW);
-
-
     Mesh rectangleMesh = Mesh(rectangle, indices, 4, 6);
 
     while (!glfwWindowShouldClose(window)) {
+        float timeValue = glfwGetTime();
+        float greenValue = (sin(timeValue) / 2.0f) + 0.5f;
+        int vertexColorLocation = glGetUniformLocation(shader.shaderProgram, "ourColor");
+
+
+        glUniform4f(vertexColorLocation, 0.0f, greenValue, 0.0f, 1.0f);
+
+        float scale = glfwGetTime();
+        int vertexScaleLocation = glGetUniformLocation(shader.shaderProgram, "scale");
+        glUniform1f(vertexScaleLocation, scale);
+
+
         glClearColor(0.0f, 0.0f, 0.0f, 1.0f); 
         glClear(GL_COLOR_BUFFER_BIT);
 
