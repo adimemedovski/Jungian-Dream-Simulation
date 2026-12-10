@@ -3,11 +3,8 @@
 
 constexpr float unitSquare[] = {
     -1, 1, 0,
-    -1, -1, 0,
-    1, -1, 0,
-
-    -1, 1, 0,
     1, 1, 0,
+    -1, -1, 0,
     1, -1, 0
 };
 
@@ -41,22 +38,32 @@ int main(void) {
         return -1;
     }
 
-
- 
     Shader shader = Shader("src/vertexShader.glsl", "src/fragmentShader.glsl");
 
     float rectangle[18];
 
     std::copy(std::begin(unitSquare), std::end(unitSquare), std::begin(rectangle));
 
-    Mesh rectangleMesh = Mesh(rectangle, 6);
+    unsigned int indices[] = {
+        0, 1, 3,
+        0, 2, 3
+    };
+
+    unsigned int EBO;
+    glGenBuffers(1, &EBO);
+
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, EBO);
+    glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(indices), indices,
+                 GL_STATIC_DRAW);
+
+
+    Mesh rectangleMesh = Mesh(rectangle, indices, 4, 6);
 
     while (!glfwWindowShouldClose(window)) {
         glClearColor(0.0f, 0.0f, 0.0f, 1.0f); 
         glClear(GL_COLOR_BUFFER_BIT);
 
         rectangleMesh.draw(shader.shaderProgram);
-        rectangleMesh.initBeforeDraw();       
 
         glfwSwapBuffers(window);
         glfwPollEvents(); 

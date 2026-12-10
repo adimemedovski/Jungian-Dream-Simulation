@@ -79,27 +79,50 @@ struct Shader {
 struct Mesh {
     unsigned int VAO;
     unsigned int VBO;
+    unsigned int EBO;
+    
     float* vertices;
     size_t nVertices;
+
+    unsigned int* indices;
+    size_t nIndices;
     
-    Mesh(float* vertices, size_t nVertices) {
-        this -> vertices  = vertices;
+    Mesh(float* vertices, unsigned int* indices, size_t nVertices, size_t nIndices) {
+        this -> vertices = vertices;
+        this -> indices = indices;
         this -> nVertices = nVertices;
+        this -> nIndices = nIndices;
 
         initBeforeDraw();
     }
 
+    /*
+        To-Do:
+        - Add a destructor which deletes the buffers and free's
+        the neccessary memory on the GPU.
+    */
     void initBeforeDraw() {
         glGenVertexArrays(1, &VAO);
-        glGenBuffers(1, &VBO);
-
         glBindVertexArray(VAO);
 
-        glBindBuffer(GL_ARRAY_BUFFER, VBO);
-        glBufferData(GL_ARRAY_BUFFER, sizeof(float) * nVertices * 3, vertices, GL_STATIC_DRAW);    
+        glGenBuffers(1, &VBO);
+        glBindBuffer(GL_ARRAY_BUFFER, VBO); // Binding GL_ARRAY_BUFFER to VBO.
+        glBufferData(GL_ARRAY_BUFFER, sizeof(float) * nVertices * 3, vertices, GL_STATIC_DRAW); // Allocating memory on the GL_ARRAY_BUFFER.
 
+        glGenBuffers(1, &EBO);
+        glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, EBO);
+        glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(unsigned int) * nIndices, indices, GL_STATIC_DRAW);
+
+        /*
+            glVertexAttribPointer describes the layout of the VBO data
+            to the GPU.
+        */
         glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), (void*) 0);
         glEnableVertexAttribArray(0);
+
+        glBindBuffer(GL_ARRAY_BUFFER, 0);
+        glBindVertexArray(0);
+
 
         glBindBuffer(GL_ARRAY_BUFFER, 0);
         glBindVertexArray(0);
@@ -108,8 +131,7 @@ struct Mesh {
     void draw(unsigned int shaderProgram) {
         glUseProgram(shaderProgram);
         glBindVertexArray(VAO);
-        glDrawArrays(GL_TRIANGLES, 0, nVertices);
+        glDrawElements(GL_TRIANGLES, nIndices, GL_UNSIGNED_INT, 0);
         glBindVertexArray(0);
     }
-
 };
