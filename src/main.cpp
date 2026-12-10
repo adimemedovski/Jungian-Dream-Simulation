@@ -1,12 +1,15 @@
 #include "Rendering.hpp"
 #include <iostream>
 
+constexpr float unitSquare[] = {
+    -1, 1, 0,
+    -1, -1, 0,
+    1, -1, 0,
 
-
-Mesh getRectangleMesh(float* vertices) {
-    Mesh mesh = Mesh(vertices, 6);
-    return mesh;    
-}
+    -1, 1, 0,
+    1, 1, 0,
+    1, -1, 0
+};
 
 /*
     To-Do:
@@ -14,20 +17,6 @@ Mesh getRectangleMesh(float* vertices) {
     consume memory from the GPU very rapidly.
     - Instead define a unit square mesh object and scale/transform it for new rectangles.
 */
-void drawRectangle(unsigned int shaderProgram, float x, float y, float width, float height) {
-    float vertices[] = {
-        x, y, 0,                 // top left vertex
-        x, y - width, 0,         // bottom left vertex
-        x + width, y, 0,         // top right vertex
-
-        x + width, y - width, 0, // bottom right vertex
-        x, y - width, 0,         // bottom left vertex
-        x + width, y, 0          // top right vertex
-    };
-
-    rectangleMesh.draw(shaderProgram);
-}
-
 int main(void) {
     glfwInit();
 
@@ -51,18 +40,23 @@ int main(void) {
         std::cerr << "Failed to initialise GLAD." << std::endl;
         return -1;
     }
-   
 
-    Mesh rectangleMesh = getRectangleMesh(vertices);
+
  
     Shader shader = Shader("src/vertexShader.glsl", "src/fragmentShader.glsl");
-    shader.compileShaders();
+
+    float rectangle[18];
+
+    std::copy(std::begin(unitSquare), std::end(unitSquare), std::begin(rectangle));
+
+    Mesh rectangleMesh = Mesh(rectangle, 6);
 
     while (!glfwWindowShouldClose(window)) {
-        glClearColor(0.2f, 0.3f, 0.3f, 1.0f); 
+        glClearColor(0.0f, 0.0f, 0.0f, 1.0f); 
         glClear(GL_COLOR_BUFFER_BIT);
-           
-        drawRectangle(shader.shaderProgram, 0.5f, 0.5f, 0.3f, 0.3f);
+
+        rectangleMesh.draw(shader.shaderProgram);
+        rectangleMesh.initBeforeDraw();       
 
         glfwSwapBuffers(window);
         glfwPollEvents(); 

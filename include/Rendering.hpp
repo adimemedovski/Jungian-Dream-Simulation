@@ -46,6 +46,8 @@ struct Shader {
 
         vertexShaderCode = vertexCode.c_str();
         fragmentShaderCode = fragmentCode.c_str();
+
+        compileShaders();
     }
 
     void compileShaders() {
@@ -94,7 +96,7 @@ struct Mesh {
         glBindVertexArray(VAO);
 
         glBindBuffer(GL_ARRAY_BUFFER, VBO);
-        glBufferData(GL_ARRAY_BUFFER, sizeof(vertices) * nVertices * 3, vertices, GL_STATIC_DRAW);    
+        glBufferData(GL_ARRAY_BUFFER, sizeof(float) * nVertices * 3, vertices, GL_STATIC_DRAW);    
 
         glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), (void*) 0);
         glEnableVertexAttribArray(0);
@@ -107,5 +109,7 @@ struct Mesh {
         glUseProgram(shaderProgram);
         glBindVertexArray(VAO);
         glDrawArrays(GL_TRIANGLES, 0, nVertices);
+        glBindVertexArray(0);
     }
+
 };
