@@ -1,6 +1,7 @@
 #include "Rendering.hpp"
 #include <iostream>
 #include <math.h>
+#include "matrix.hpp"
 
 constexpr float unitSquare[] = {
     -1, 1, 0,
@@ -57,14 +58,7 @@ int main(void) {
         float timeValue = glfwGetTime();
         float greenValue = (sin(timeValue) / 2.0f) + 0.5f;
         int vertexColorLocation = glGetUniformLocation(shader.shaderProgram, "ourColor");
-
-
         glUniform4f(vertexColorLocation, 0.0f, greenValue, 0.0f, 1.0f);
-
-        float scale = glfwGetTime();
-        int vertexScaleLocation = glGetUniformLocation(shader.shaderProgram, "scale");
-        glUniform1f(vertexScaleLocation, scale);
-
 
         glClearColor(0.0f, 0.0f, 0.0f, 1.0f); 
         glClear(GL_COLOR_BUFFER_BIT);
@@ -74,6 +68,20 @@ int main(void) {
         glfwSwapBuffers(window);
         glfwPollEvents(); 
     }
+
+    Vec3 a = {3, 2, 3}; 
+    Vec3 b = {4, 9, 4};
+    Vec3 c = {7, 6, 2};
+
+    Vec3 v = {3, 4, 5};
+
+    Matrix3x3 transform = Matrix3x3(a, b, c);
+
+    transformVector3D(&v, transform);
+
+    std::cerr << "x: " << v.x << std::endl;
+    std::cerr << "y: " << v.y << std::endl;
+    std::cerr << "z: " << v.z << std::endl;
 
     glfwTerminate();
     return 0;
