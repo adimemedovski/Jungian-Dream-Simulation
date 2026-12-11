@@ -4,6 +4,7 @@
 #include <fstream>
 #include <sstream>
 #include <string>
+#include "matrix.hpp"
 
 /*
     This struct loads both the vertex and fragment shaders,
@@ -96,6 +97,50 @@ struct Mesh {
         initBeforeDraw();
     }
 
+    /*
+        Purpose for the below two functions:
+            - Being able to retrieve the vertices as vectors
+            allows us to perform transformations on each of them.
+            - Once these transformations have been performed, we can
+            convert them into plain vertices as required by OpenGL
+            for processing.
+
+            To-Do:
+            - Be able to draw a rotating rectangle.
+    */
+    void getVerticesAsVectors(Vec3* result) {
+        size_t resultIndex = 0;
+        Vec3 temp;
+
+        for (size_t i = 0; i < nVertices * 3; i++) {
+            temp.x = vertices[i];
+            i++;
+            temp.y = vertices[i];
+            i++;
+            temp.z = vertices[i];
+
+            result[resultIndex] = temp;
+            resultIndex++;
+        }
+    }
+
+    void setVerticesFromVectors(Vec3* verticesAsVectors) {
+        float* transformedVertices = new float[nVertices * 3];
+
+        size_t verticesIndex = 0;
+        for (size_t i = 0; i < nVertices; i++) {
+            transformedVertices[i] = verticesAsVectors[verticesIndex].x;
+            i++;
+            transformedVertices[i] = verticesAsVectors[verticesIndex].y;
+            i++;
+            transformedVertices[i] = verticesAsVectors[verticesIndex].z;
+
+            verticesIndex++;
+        }
+
+        vertices = transformedVertices;
+    }
+
     ~Mesh() {
         /*
             When attempting cleanup, the program gets a sef fault
@@ -136,7 +181,6 @@ struct Mesh {
 
         glBindBuffer(GL_ARRAY_BUFFER, 0);
         glBindVertexArray(0);
-
 
         glBindBuffer(GL_ARRAY_BUFFER, 0);
         glBindVertexArray(0);

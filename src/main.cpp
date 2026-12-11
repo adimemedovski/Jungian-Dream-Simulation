@@ -1,15 +1,13 @@
 #include "Rendering.hpp"
 #include <iostream>
 #include <math.h>
-#include "matrix.hpp"
 
-constexpr float unitSquare[] = {
-    -1, 1, 0,
-    1, 1, 0,
-    -1, -1, 0,
-    1, -1, 0
+constexpr Vec3 unitSquare[] {
+    Vec3 {-1, 1, 0},
+    Vec3 {1, 1, 0 },
+    Vec3 {-1, -1, 0},
+    Vec3 {1, -1, 0}
 };
-
 
 /*
     To-Do:
@@ -45,7 +43,16 @@ int main(void) {
 
     float rectangle[18];
 
-    std::copy(std::begin(unitSquare), std::end(unitSquare), std::begin(rectangle));
+    int vertexCounter = 0;
+    for (int i = 0; i < 18; i++) {
+        rectangle[i]     = unitSquare[vertexCounter].x;
+        i++;
+        rectangle[i] = unitSquare[vertexCounter].y;
+        i++;
+        rectangle[i] = unitSquare[vertexCounter].z;
+
+        vertexCounter++;
+    }
 
     unsigned int indices[] = {
         0, 1, 3,
@@ -53,6 +60,20 @@ int main(void) {
     };
 
     Mesh rectangleMesh = Mesh(rectangle, indices, 4, 6);
+
+    Vec3 result[4];
+    rectangleMesh.getVerticesAsVectors(result);
+
+    Vec3 a = {2, 3, 1};
+    Vec3 b = {9, 1, 1};
+    Vec3 c = {2, 9, 6};
+    Matrix3x3 transform = Matrix3x3(a, b, c);
+
+    for (int i = 0; i < 4; i++) {
+        transformVector3D(&result[i], transform);
+    }
+
+    rectangleMesh.setVerticesFromVectors(result);
 
     while (!glfwWindowShouldClose(window)) {
         float timeValue = glfwGetTime();
@@ -65,23 +86,11 @@ int main(void) {
 
         rectangleMesh.draw(shader.shaderProgram);
 
+
+
         glfwSwapBuffers(window);
         glfwPollEvents(); 
     }
-
-    Vec3 a = {3, 2, 3}; 
-    Vec3 b = {4, 9, 4};
-    Vec3 c = {7, 6, 2};
-
-    Vec3 v = {3, 4, 5};
-
-    Matrix3x3 transform = Matrix3x3(a, b, c);
-
-    transformVector3D(&v, transform);
-
-    std::cerr << "x: " << v.x << std::endl;
-    std::cerr << "y: " << v.y << std::endl;
-    std::cerr << "z: " << v.z << std::endl;
 
     glfwTerminate();
     return 0;
